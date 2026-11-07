@@ -9,7 +9,7 @@
     "lint": "biome lint app"
   },
   "dependencies": {
-    "@peeer/api-client": "*",
+    "@peeer/shared": "file:../../packages/shared",
     "motion": "^14.6.0",
     "next": "16.4.5",
     "react": "19.3.1",

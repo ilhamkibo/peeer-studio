@@ -6,7 +6,7 @@ import {
   requestApi,
   type ApiResponse,
   type AxiosRequestConfig,
-} from "@peeer/api-client";
+} from "@peeer/shared";
 import { cookies } from "next/headers";
 
 export const SESSION_COOKIE = "peeer_admin_token";

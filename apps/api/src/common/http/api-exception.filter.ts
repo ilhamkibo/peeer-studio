@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import type { ApiResponse } from './api-response';
+import type { ApiResponse } from '@peeer/shared';
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {

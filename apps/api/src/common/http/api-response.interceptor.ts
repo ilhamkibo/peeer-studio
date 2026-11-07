@@ -7,8 +7,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
 import { map, type Observable } from 'rxjs';
+import type { ApiResponse } from '@peeer/shared';
 import { API_MESSAGE_METADATA } from './api-message.decorator';
-import type { ApiResponse } from './api-response';
 
 @Injectable()
 export class ApiResponseInterceptor<T>
