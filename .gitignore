@@ -14,3 +14,12 @@ build/
 *.pem
 *.log
 .vercel/
+
+# Local AI and editor tooling
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# Generated Prisma client
+apps/api/src/generated/prisma/
