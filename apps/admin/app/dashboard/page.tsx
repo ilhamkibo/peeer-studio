@@ -20,7 +20,7 @@ export default function DashboardPage() {
           {projects.map((project) => <Link key={project.id} href={`/dashboard/projects/${project.slug}`} className="content-row"><div><strong>{project.title}</strong><span>{project.slug}</span></div><span className={`status ${project.status}`}>{project.status}</span><time>{project.updatedAt}</time><span aria-hidden="true">-&gt;</span></Link>)}
         </div>
       </section>
-      <section className="readiness"><div><p className="section-kicker">PUBLISHING READINESS</p><h2>Content model prepared.</h2></div><p>The interface mirrors the planned database entities. API persistence, media storage, user accounts, audit logging, and production authentication remain intentionally disabled.</p></section>
+      <section className="readiness"><div><p className="section-kicker">CMS PROGRESS</p><h2>Authentication and settings are live.</h2></div><p>JWT login, database-backed site settings, and ImageKit logo uploads are connected. Project, practice, and media-library screens still use preview data until their CRUD endpoints are implemented.</p></section>
     </main>
   );
 }

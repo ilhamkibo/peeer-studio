@@ -1,12 +1,16 @@
 import { ids } from "./ids";
 
+const webPublicUrl = (
+	process.env.FRONTEND_URL?.split(",")[0] ?? "http://localhost:3000"
+).replace(/\/$/, "");
+
 export const mediaAssets = [
 	{
 		id: ids.media.logo,
 		provider: "local",
 		providerFileId: "images/studio-logo.png",
 		filePath: "/images/studio-logo.png",
-		url: "/images/studio-logo.png",
+		url: `${webPublicUrl}/images/studio-logo.png`,
 		altText: "Peeer Studio",
 		mimeType: "image/jpeg",
 		width: 150,
@@ -19,7 +23,7 @@ export const mediaAssets = [
 		provider: "local",
 		providerFileId: "images/projects/rayshouse.png",
 		filePath: "/images/projects/rayshouse.png",
-		url: "/images/projects/rayshouse.png",
+		url: `${webPublicUrl}/images/projects/rayshouse.png`,
 		altText:
 			"Residential interior with cream seating, a textured rug, timber finishes, and an open kitchen",
 		mimeType: "image/png",
@@ -33,7 +37,7 @@ export const mediaAssets = [
 		provider: "local",
 		providerFileId: "images/projects/moodandtonecoffeeshop.png",
 		filePath: "/images/projects/moodandtonecoffeeshop.png",
-		url: "/images/projects/moodandtonecoffeeshop.png",
+		url: `${webPublicUrl}/images/projects/moodandtonecoffeeshop.png`,
 		altText:
 			"Café façade shown at dusk and in daylight, with outdoor seating and a pitched roof",
 		mimeType: "image/png",

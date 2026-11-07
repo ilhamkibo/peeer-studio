@@ -8,6 +8,17 @@ Enum project_status {
   published
 }
 
+Table admin_users {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  email varchar(320) [not null, unique]
+  password_hash text [not null, note: "bcrypt hash; never expose through the API"]
+  display_name varchar(160) [not null]
+  is_active boolean [not null, default: true]
+  last_login_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null]
+}
+
 Table practices {
   id uuid [pk, not null, default: `gen_random_uuid()`]
   slug varchar(120) [not null, unique]
@@ -18,7 +29,7 @@ Table practices {
   headline varchar(240) [not null]
   introduction text [not null]
   seo_title varchar(70)
-  seo_description varchar(170)
+  seo_description varchar(320)
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null]
 }
@@ -36,7 +47,7 @@ Table projects {
   scope varchar(240)
   completion_status varchar(160)
   seo_title varchar(70)
-  seo_description varchar(170)
+  seo_description varchar(320)
   is_indexable boolean [not null, default: false]
   status project_status [not null, default: 'draft']
   sort_order int [not null]
@@ -130,7 +141,7 @@ Table site_settings {
   instagram_url text [not null]
   instagram_handle varchar(100) [not null]
   default_seo_title varchar(70) [not null]
-  default_seo_description varchar(170) [not null]
+  default_seo_description varchar(320) [not null]
   logo_id uuid
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null]
@@ -166,7 +177,7 @@ Table home_pages {
   contact_introduction text [not null]
   contact_cta_label varchar(160) [not null]
   seo_title varchar(70)
-  seo_description varchar(170)
+  seo_description varchar(320)
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null]
 

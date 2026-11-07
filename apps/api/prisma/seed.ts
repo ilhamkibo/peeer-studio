@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { homePage } from "./data/home-page";
+import { seedAdminUser } from "./data/admin-user";
 import { mediaAssets } from "./data/media-assets";
 import { practices } from "./data/practices";
 import { projectImages } from "./data/project-images";
@@ -59,6 +60,7 @@ async function seedSingleton<
 }
 
 async function main() {
+	const adminSeeded = await seedAdminUser(prisma);
 	await seedCollection(prisma.practice, practices);
 	await seedCollection(prisma.mediaAsset, mediaAssets);
 	await seedCollection(prisma.project, projects);
@@ -68,7 +70,7 @@ async function main() {
 	await seedSingleton(prisma.homePage, homePage);
 
 	console.log(
-		`Seeded ${practices.length} practices, ${projects.length} projects, ${mediaAssets.length} media assets, and homepage/site settings.`,
+		`Seeded ${practices.length} practices, ${projects.length} projects, ${mediaAssets.length} media assets, homepage/site settings${adminSeeded ? ", and an admin user" : ""}.`,
 	);
 }
 

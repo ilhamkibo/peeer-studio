@@ -16,7 +16,7 @@ export function LoginForm() {
       </div>
       <div className="field">
         <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Any value for this mock" required />
+        <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Your password" minLength={8} required />
       </div>
       {state.error && <p className="form-error" role="alert">{state.error}</p>}
       <button className="primary-button" type="submit" disabled={pending}>

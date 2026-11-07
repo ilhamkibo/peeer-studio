@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "concurrently --kill-others-on-fail --names web,admin,api --prefix-colors cyan,yellow,magenta \"npm run dev --workspace @peeer/web\" \"npm run dev --workspace @peeer/admin\" \"npm run dev --workspace @peeer/api\"",

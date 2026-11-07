@@ -8,6 +8,7 @@ const navigation = [
   { href: "/dashboard/projects", label: "Projects", count: "03" },
   { href: "/dashboard/practices", label: "Practices", count: "04" },
   { href: "/dashboard/media", label: "Media", count: "02" },
+  { href: "/dashboard/settings", label: "Settings", count: null },
 ];
 
 export function DashboardNav() {

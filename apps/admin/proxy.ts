@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-const SESSION_COOKIE = "peeer_admin_session";
+const SESSION_COOKIE = "peeer_admin_token";
 
 export function proxy(request: NextRequest) {
   if (!request.cookies.has(SESSION_COOKIE)) {

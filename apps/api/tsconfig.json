@@ -12,6 +12,7 @@
     "outDir": "./dist",
     "incremental": true,
     "skipLibCheck": true,
+    "types": ["node", "multer"],
     "strict": true,
     "strictPropertyInitialization": false,
     "forceConsistentCasingInFileNames": true

@@ -1,13 +1,16 @@
 import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 
 import { AppModule } from './app.module';
+import { ApiExceptionFilter } from './common/http/api-exception.filter';
+import { ApiResponseInterceptor } from './common/http/api-response.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
 
   // Security headers
   app.use(helmet());
@@ -31,6 +34,8 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  app.useGlobalFilters(new ApiExceptionFilter());
+  app.useGlobalInterceptors(new ApiResponseInterceptor(app.get(Reflector)));
 
   // Swagger hanya aktif jika diizinkan oleh environment
   if (
@@ -41,6 +46,10 @@ async function bootstrap() {
       .setTitle('PEEER Studio API')
       .setDescription('API documentation for PEEER Studio')
       .setVersion('1.0')
+      .addBearerAuth(
+        { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        'admin-jwt',
+      )
       .build();
 
     const document = SwaggerModule.createDocument(app, config);

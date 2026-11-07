@@ -20,8 +20,8 @@ export default async function LoginPage() {
         <div className="login-card">
           <p className="section-kicker">PRIVATE ACCESS</p>
           <h2>Welcome back.</h2>
-          <p className="muted">Use any valid email and any password during this prototype phase.</p>
-          <div className="security-notice"><strong>Mock authentication</strong><span>Do not deploy this login as production authentication. Connect an identity provider before launch.</span></div>
+          <p className="muted">Sign in with the admin account configured in the API seed.</p>
+          <div className="security-notice"><strong>Protected workspace</strong><span>Your session is stored in a secure, HTTP-only cookie and expires automatically.</span></div>
           <LoginForm />
         </div>
       </section>

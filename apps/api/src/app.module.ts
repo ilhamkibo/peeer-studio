@@ -5,6 +5,10 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
+import { MediaModule } from './media/media.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { SiteSettingsModule } from './site-settings/site-settings.module';
 
 @Module({
   imports: [
@@ -12,12 +16,17 @@ import { AppService } from './app.service';
       isGlobal: true,
     }),
 
+    PrismaModule,
+    AuthModule,
+    MediaModule,
+    SiteSettingsModule,
+
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => [
         {
           ttl: Number(config.get('THROTTLE_TTL', 60000)),
-          limit: Number(config.get('THROTTLE_LIMIT', 5)),
+          limit: Number(config.get('THROTTLE_LIMIT', 100)),
         },
       ],
     }),

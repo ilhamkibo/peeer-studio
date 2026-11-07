@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { setMockSession } from "@/lib/auth";
+import { adminApiRequest, getApiErrorMessage } from "@/lib/api";
+import { setAdminSession } from "@/lib/auth";
 
 export type LoginState = { error?: string };
 
@@ -16,12 +17,19 @@ export async function loginAction(
     return { error: "Enter a valid email address." };
   }
 
-  if (password.length === 0) {
-    return { error: "Enter any password for this mock login." };
+  if (password.length < 8) {
+    return { error: "Password must contain at least 8 characters." };
   }
 
-  if (!(await setMockSession())) {
-    return { error: "ADMIN_SESSION_SECRET is required in production." };
+  try {
+    const response = await adminApiRequest<{ accessToken: string; expiresIn: number }>({
+      url: "/api/auth/login",
+      method: "POST",
+      data: { email, password },
+    }, false);
+    await setAdminSession(response.data.accessToken, response.data.expiresIn);
+  } catch (error) {
+    return { error: getApiErrorMessage(error, "API is unavailable or login failed.") };
   }
 
   redirect("/dashboard");

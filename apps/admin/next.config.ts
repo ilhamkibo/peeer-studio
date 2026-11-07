@@ -10,7 +10,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   scriptSources,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: http://localhost:3000 https://ik.imagekit.io",
   "font-src 'self'",
   "connect-src 'self'",
   "object-src 'none'",
@@ -22,6 +22,9 @@ const contentSecurityPolicy = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: path.resolve(__dirname, "../..") },
+  experimental: {
+    serverActions: { bodySizeLimit: "11mb" },
+  },
   async headers() {
     return [
       {

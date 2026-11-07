@@ -4,7 +4,7 @@ export default function PracticesPage() {
   return (
     <main className="dashboard-content">
       <div className="page-heading"><div><p className="section-kicker">CONTENT MODEL / PRACTICE</p><h1>Practices</h1><p>Organize projects around the studio's four fields of work.</p></div><button type="button" className="primary-button">New practice</button></div>
-      <div className="prototype-banner"><strong>Preview only.</strong> Controls are intentionally not persisted until the API and database are connected.</div>
+      <div className="prototype-banner"><strong>Preview only.</strong> Practice controls are not persisted until their CRUD endpoints are implemented.</div>
       <section className="panel table-panel">
         <div className="table-header practice-grid"><span>No.</span><span>Practice</span><span>Slug</span><span>Projects</span><span>Updated</span></div>
         {practices.map((practice) => <article className="table-row practice-grid" key={practice.id}><span className="mono">{practice.number}</span><div><strong>{practice.title}</strong><small>{practice.headline}</small></div><span className="mono">{practice.slug}</span><span>{projects.filter((project) => project.practiceId === practice.id).length}</span><time>{practice.updatedAt}</time></article>)}

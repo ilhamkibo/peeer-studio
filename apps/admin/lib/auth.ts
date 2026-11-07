@@ -1,81 +1,45 @@
 import "server-only";
 
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { adminApiRequest, SESSION_COOKIE } from "./api";
 
-export const SESSION_COOKIE = "peeer_admin_session";
-const SESSION_DURATION_SECONDS = 8 * 60 * 60;
-const DEVELOPMENT_SECRET = "peeer-admin-development-session-only";
+export type AdminUser = {
+  id: string;
+  email: string;
+  displayName: string;
+};
 
-function getSessionSecret() {
-  const configuredSecret = process.env.ADMIN_SESSION_SECRET;
-
-  if (configuredSecret) {
-    if (process.env.NODE_ENV === "production" && configuredSecret.length < 32) {
-      return null;
-    }
-    return configuredSecret;
-  }
-  if (process.env.NODE_ENV !== "production") return DEVELOPMENT_SECRET;
-
-  return null;
-}
-
-function sign(value: string, secret: string) {
-  return createHmac("sha256", secret).update(value).digest("base64url");
-}
-
-export function createSessionToken() {
-  const secret = getSessionSecret();
-  if (!secret) return null;
-
-  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_DURATION_SECONDS;
-  const payload = `mock-admin.${expiresAt}`;
-  return `${payload}.${sign(payload, secret)}`;
-}
-
-export function verifySessionToken(token?: string) {
-  const secret = getSessionSecret();
-  if (!secret || !token) return false;
-
-  const [subject, expiresAtValue, signature] = token.split(".");
-  if (subject !== "mock-admin" || !expiresAtValue || !signature) return false;
-
-  const expiresAt = Number(expiresAtValue);
-  if (!Number.isSafeInteger(expiresAt) || expiresAt <= Date.now() / 1000) {
-    return false;
-  }
-
-  const payload = `${subject}.${expiresAtValue}`;
-  const expected = Buffer.from(sign(payload, secret));
-  const received = Buffer.from(signature);
-
-  return expected.length === received.length && timingSafeEqual(expected, received);
-}
-
-export async function setMockSession() {
-  const token = createSessionToken();
-  if (!token) return false;
-
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, token, {
+export async function setAdminSession(accessToken: string, expiresIn: number) {
+  (await cookies()).set(SESSION_COOKIE, accessToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
-    maxAge: SESSION_DURATION_SECONDS,
+    maxAge: expiresIn,
   });
-  return true;
+}
+
+export async function getAdminUser(): Promise<AdminUser | null> {
+  const cookieStore = await cookies();
+  if (!cookieStore.has(SESSION_COOKIE)) return null;
+
+  try {
+    const response = await adminApiRequest<AdminUser>({ url: "/api/auth/me" });
+    return response.data;
+  } catch {
+    return null;
+  }
 }
 
 export async function hasAdminSession() {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return verifySessionToken(token);
+  return Boolean(await getAdminUser());
 }
 
 export async function requireAdminSession() {
-  if (!(await hasAdminSession())) redirect("/login");
+  const admin = await getAdminUser();
+  if (!admin) redirect("/login");
+  return admin;
 }
 
 export async function clearAdminSession() {
