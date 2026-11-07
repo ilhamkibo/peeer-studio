@@ -5,6 +5,7 @@ import cafe from "@/public/images/projects/moodandtonecoffeeshop.png";
 export type Practice = {
   slug: string;
   title: string;
+  shortTitle: string;
   number: string;
   headline: string;
   introduction: string;
@@ -14,6 +15,7 @@ export const practices: Practice[] = [
   {
     slug: "commercial-architecture",
     title: "Commercial Architecture",
+    shortTitle: "Architecture",
     number: "01",
     headline: "Spaces for a public life.",
     introduction:
@@ -22,6 +24,7 @@ export const practices: Practice[] = [
   {
     slug: "residential-architecture",
     title: "Residential Architecture",
+    shortTitle: "Architecture",
     number: "02",
     headline: "Room for everyday life.",
     introduction:
@@ -30,6 +33,7 @@ export const practices: Practice[] = [
   {
     slug: "interior-design",
     title: "Interior Design",
+    shortTitle: "Interior",
     number: "03",
     headline: "A perspective from within.",
     introduction:
@@ -38,6 +42,7 @@ export const practices: Practice[] = [
   {
     slug: "architectural-planning",
     title: "Architectural Planning",
+    shortTitle: "Planning",
     number: "04",
     headline: "The beginning of a possibility.",
     introduction:

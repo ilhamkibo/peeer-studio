@@ -2,6 +2,7 @@ export type PracticeRecord = {
   id: string;
   slug: string;
   title: string;
+  shortTitle: string;
   number: string;
   headline: string;
   introduction: string;
@@ -39,10 +40,10 @@ export type ProjectNoteRecord = {
 };
 
 export const practices: PracticeRecord[] = [
-  { id: "practice-commercial", slug: "commercial-architecture", title: "Commercial Architecture", number: "01", headline: "Spaces for a public life.", introduction: "Buildings and spaces shaped around public life and their relationship with the street.", updatedAt: "04 Nov 2026" },
-  { id: "practice-residential", slug: "residential-architecture", title: "Residential Architecture", number: "02", headline: "Room for everyday life.", introduction: "Homes, their spaces, and the lives they accommodate.", updatedAt: "04 Nov 2026" },
-  { id: "practice-interior", slug: "interior-design", title: "Interior Design", number: "03", headline: "A perspective from within.", introduction: "Interior spaces explored through light, material, furniture, and relationships.", updatedAt: "04 Nov 2026" },
-  { id: "practice-planning", slug: "architectural-planning", title: "Architectural Planning", number: "04", headline: "The beginning of a possibility.", introduction: "Ideas and spatial relationships that come before a building.", updatedAt: "04 Nov 2026" },
+  { id: "practice-commercial", slug: "commercial-architecture", title: "Commercial Architecture", shortTitle: "Architecture", number: "01", headline: "Spaces for a public life.", introduction: "Buildings and spaces shaped around public life and their relationship with the street.", updatedAt: "04 Nov 2026" },
+  { id: "practice-residential", slug: "residential-architecture", title: "Residential Architecture", shortTitle: "Architecture", number: "02", headline: "Room for everyday life.", introduction: "Homes, their spaces, and the lives they accommodate.", updatedAt: "04 Nov 2026" },
+  { id: "practice-interior", slug: "interior-design", title: "Interior Design", shortTitle: "Interior", number: "03", headline: "A perspective from within.", introduction: "Interior spaces explored through light, material, furniture, and relationships.", updatedAt: "04 Nov 2026" },
+  { id: "practice-planning", slug: "architectural-planning", title: "Architectural Planning", shortTitle: "Planning", number: "04", headline: "The beginning of a possibility.", introduction: "Ideas and spatial relationships that come before a building.", updatedAt: "04 Nov 2026" },
 ];
 
 export const projects: ProjectRecord[] = [

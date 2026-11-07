@@ -12,7 +12,8 @@ export default function PracticesPage() {
       <section className="editor-panel">
         <div className="editor-heading"><p className="section-kicker">QUICK EDIT</p><h2>Commercial Architecture</h2></div>
         <form className="editor-form">
-          <div className="field-pair"><label>Title<input defaultValue="Commercial Architecture" /></label><label>Number<input defaultValue="01" /></label></div>
+          <div className="field-pair"><label>Title<input defaultValue="Commercial Architecture" /></label><label>Short title<input defaultValue="Architecture" /></label></div>
+          <label>Number<input defaultValue="01" /></label>
           <label>Slug<input defaultValue="commercial-architecture" /></label>
           <label>Headline<input defaultValue="Spaces for a public life." /></label>
           <label>Introduction<textarea rows={4} defaultValue="Buildings and spaces shaped around public life and their relationship with the street." /></label>

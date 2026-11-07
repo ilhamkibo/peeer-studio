@@ -26,6 +26,13 @@ function SectionLabel({
 }
 
 export default function Home() {
+  const interiorLabel =
+    practices.find((practice) => practice.slug === "interior-design")
+      ?.shortTitle ?? "Interior";
+  const architectureLabel =
+    practices.find((practice) => practice.slug === "commercial-architecture")
+      ?.shortTitle ?? "Architecture";
+
   return (
     <>
       <SiteHeader home />
@@ -98,7 +105,9 @@ export default function Home() {
               />
               <div className="project-caption">
                 <div>
-                  <span className="micro">01 — INTERIOR</span>
+                  <span className="micro">
+                    01 — {interiorLabel.toUpperCase()}
+                  </span>
                   <h3>
                     <Link href="/projects/residential-interior">
                       Residential interior{" "}
@@ -119,7 +128,9 @@ export default function Home() {
               />
               <div className="project-caption">
                 <div>
-                  <span className="micro">02 — ARCHITECTURE</span>
+                  <span className="micro">
+                    02 — {architectureLabel.toUpperCase()}
+                  </span>
                   <h3>
                     <Link href="/projects/cafe-exterior">
                       Café exterior{" "}

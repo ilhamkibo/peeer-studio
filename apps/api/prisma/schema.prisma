@@ -1,0 +1,197 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectStatus {
+  DRAFT     @map("draft")
+  PUBLISHED @map("published")
+
+  @@map("project_status")
+}
+
+model Practice {
+  id             String    @id @default(uuid()) @db.Uuid
+  slug           String    @unique @db.VarChar(120)
+  title          String    @db.VarChar(160)
+  shortTitle     String    @map("short_title") @db.VarChar(80)
+  number         String    @db.VarChar(10)
+  sortOrder      Int       @unique @map("sort_order")
+  headline       String    @db.VarChar(240)
+  introduction   String    @db.Text
+  seoTitle       String?   @map("seo_title") @db.VarChar(70)
+  seoDescription String?   @map("seo_description") @db.VarChar(170)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  projects       Project[]
+
+  @@map("practices")
+}
+
+model Project {
+  id               String          @id @default(uuid()) @db.Uuid
+  practiceId       String          @map("practice_id") @db.Uuid
+  slug             String          @unique @db.VarChar(160)
+  title            String          @db.VarChar(200)
+  description      String          @db.Text
+  client           String?         @db.VarChar(200)
+  location         String?         @db.VarChar(200)
+  projectYear      Int?            @map("project_year")
+  area             String?         @db.VarChar(100)
+  scope            String?         @db.VarChar(240)
+  completionStatus String?         @map("completion_status") @db.VarChar(160)
+  seoTitle         String?         @map("seo_title") @db.VarChar(70)
+  seoDescription   String?         @map("seo_description") @db.VarChar(170)
+  isIndexable      Boolean         @default(false) @map("is_indexable")
+  status           ProjectStatus   @default(DRAFT)
+  sortOrder        Int             @map("sort_order")
+  featuredOrder    Int?            @unique @map("featured_order")
+  navigationOrder  Int?            @unique @map("navigation_order")
+  publishedAt      DateTime?       @map("published_at") @db.Timestamptz(3)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  practice         Practice        @relation(fields: [practiceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  images           ProjectImage[]
+  notes            ProjectNote[]
+  credits          ProjectCredit[]
+
+  @@unique([practiceId, sortOrder])
+  @@index([status, publishedAt])
+  @@index([practiceId, status, sortOrder])
+  @@map("projects")
+}
+
+model ProjectImage {
+  id        String     @id @default(uuid()) @db.Uuid
+  projectId String     @map("project_id") @db.Uuid
+  mediaId   String     @map("media_id") @db.Uuid
+  caption   String?    @db.VarChar(240)
+  sortOrder Int        @default(0) @map("sort_order")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  media     MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([projectId, sortOrder])
+  @@unique([projectId, mediaId])
+  @@index([mediaId])
+  @@map("project_images")
+}
+
+model ProjectNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  title     String   @db.VarChar(160)
+  body      String   @db.Text
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([projectId, sortOrder])
+  @@map("project_notes")
+}
+
+model ProjectCredit {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  label     String   @db.VarChar(100)
+  value     String   @db.VarChar(240)
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([projectId, sortOrder])
+  @@map("project_credits")
+}
+
+model MediaAsset {
+  id             String         @id @default(uuid()) @db.Uuid
+  provider       String         @default("imagekit") @db.VarChar(50)
+  providerFileId String         @map("provider_file_id") @db.VarChar(255)
+  filePath       String         @map("file_path") @db.VarChar(2048)
+  url            String         @unique @db.VarChar(2048)
+  altText        String         @map("alt_text") @db.Text
+  mimeType       String         @map("mime_type") @db.VarChar(100)
+  width          Int?
+  height         Int?
+  sizeBytes      Int?           @map("size_bytes")
+  originalName   String?        @map("original_name") @db.VarChar(255)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  projectImages  ProjectImage[]
+  siteLogoFor    SiteSettings[] @relation("SiteLogo")
+  homeHeroFor    HomePage[]     @relation("HomeHero")
+
+  @@unique([provider, providerFileId])
+  @@map("media_assets")
+}
+
+model SiteSettings {
+  id                    String      @id @default("main") @db.VarChar(50)
+  studioName            String      @map("studio_name") @db.VarChar(160)
+  tagline               String      @db.VarChar(240)
+  city                  String      @db.VarChar(100)
+  country               String      @db.VarChar(100)
+  foundedYear           Int         @map("founded_year")
+  contactName           String      @map("contact_name") @db.VarChar(160)
+  phoneDisplay          String      @map("phone_display") @db.VarChar(50)
+  phoneHref             String      @map("phone_href") @db.VarChar(50)
+  instagramUrl          String      @map("instagram_url") @db.Text
+  instagramHandle       String      @map("instagram_handle") @db.VarChar(100)
+  defaultSeoTitle       String      @map("default_seo_title") @db.VarChar(70)
+  defaultSeoDescription String      @map("default_seo_description") @db.VarChar(170)
+  logoId                String?     @map("logo_id") @db.Uuid
+  createdAt             DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  logo                  MediaAsset? @relation("SiteLogo", fields: [logoId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([logoId])
+  @@map("site_settings")
+}
+
+model HomePage {
+  id                      String      @id @default("main") @db.VarChar(50)
+  heroHeading             String      @map("hero_heading") @db.VarChar(240)
+  heroStatement           String      @map("hero_statement") @db.Text
+  heroCtaLabel            String      @map("hero_cta_label") @db.VarChar(160)
+  heroImageId             String?     @map("hero_image_id") @db.Uuid
+  heroImageCaption        String?     @map("hero_image_caption") @db.VarChar(240)
+  workLabel               String      @map("work_label") @db.VarChar(100)
+  workCategoryLabel       String      @map("work_category_label") @db.VarChar(160)
+  workHeading             String      @map("work_heading") @db.VarChar(240)
+  workIntroduction        String      @map("work_introduction") @db.Text
+  workCtaLabel            String      @map("work_cta_label") @db.VarChar(160)
+  studioLabel             String      @map("studio_label") @db.VarChar(100)
+  studioHeading           String      @map("studio_heading") @db.VarChar(240)
+  studioIntroduction      String      @map("studio_introduction") @db.Text
+  studioDescription       String      @map("studio_description") @db.Text
+  studioCtaLabel          String      @map("studio_cta_label") @db.VarChar(160)
+  studioFootnotePrimary   String?     @map("studio_footnote_primary") @db.VarChar(160)
+  studioFootnoteSecondary String?     @map("studio_footnote_secondary") @db.VarChar(160)
+  practiceLabel           String      @map("practice_label") @db.VarChar(100)
+  practiceHeading         String      @map("practice_heading") @db.VarChar(240)
+  contactLabel            String      @map("contact_label") @db.VarChar(100)
+  contactHeading          String      @map("contact_heading") @db.VarChar(240)
+  contactIntroduction     String      @map("contact_introduction") @db.Text
+  contactCtaLabel         String      @map("contact_cta_label") @db.VarChar(160)
+  seoTitle                String?     @map("seo_title") @db.VarChar(70)
+  seoDescription          String?     @map("seo_description") @db.VarChar(170)
+  createdAt               DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  heroImage               MediaAsset? @relation("HomeHero", fields: [heroImageId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([heroImageId])
+  @@map("home_pages")
+}
