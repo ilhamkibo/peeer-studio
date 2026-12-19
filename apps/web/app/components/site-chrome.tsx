@@ -1,9 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/public/images/studio-logo.png";
-import { projects } from "../lib/work";
 
-export function SiteHeader({ home = false }: { home?: boolean }) {
+export function SiteHeader({
+  home = false,
+  projectCount,
+}: {
+  home?: boolean;
+  projectCount: number;
+}) {
   const root = home ? "" : "/";
   return (
     <>
@@ -21,7 +26,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
         </span>
         <nav aria-label="Main navigation">
           <Link href={`${root}#work`}>
-            Work <span>{String(projects.length).padStart(2, "0")}</span>
+            Work <span>{String(projectCount).padStart(2, "0")}</span>
           </Link>
           <Link href={`${root}#studio`}>Studio</Link>
           <Link href={`${root}#contact`}>

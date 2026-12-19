@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "biome lint app"
+    "lint": "biome lint app",
+    "test": "API_URL=http://127.0.0.1:3001 npm run build -- --webpack && node --test test/portfolio.test.mjs"
   },
   "dependencies": {
     "@peeer/shared": "file:../../packages/shared",

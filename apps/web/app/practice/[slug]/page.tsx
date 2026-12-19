@@ -1,38 +1,51 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { SiteFooter, SiteHeader } from "../../components/site-chrome";
 import { WorkCard } from "../../components/work-card";
-import { getPractice, practices, projects } from "../../lib/work";
+import { getPortfolio } from "../../lib/portfolio-data";
+import { practices as bundledPractices } from "../../lib/work";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return practices.map(({ slug }) => ({ slug }));
+  return bundledPractices.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const practice = getPractice((await params).slug);
+  const { slug } = await params;
+  const { practices } = await getPortfolio();
+  const practice = practices.find((item) => item.slug === slug);
   if (!practice) notFound();
+  const title = practice.seoTitle || `${practice.title} — Peeer Studio`;
+  const description = practice.seoDescription || practice.introduction;
   return {
-    title: `${practice.title} — Peeer Studio`,
-    description: practice.introduction,
-    openGraph: {
-      title: `${practice.title} — Peeer Studio`,
-      description: practice.introduction,
-    },
+    title,
+    description,
+    openGraph: { title, description },
   };
 }
 
-export default async function PracticePage({ params }: Props) {
-  const practice = getPractice((await params).slug);
+export default function PracticePage(props: Props) {
+  return (
+    <Suspense fallback={null}>
+      <PracticeContent {...props} />
+    </Suspense>
+  );
+}
+
+async function PracticeContent({ params }: Props) {
+  const { slug } = await params;
+  const { practices, projects } = await getPortfolio();
+  const practice = practices.find((item) => item.slug === slug);
   if (!practice) notFound();
   const selectedProjects = projects.filter(
     (project) => project.practiceSlug === practice.slug,
   );
   return (
     <>
-      <SiteHeader />
+      <SiteHeader projectCount={projects.length} />
       <main id="main" className="inner-page">
         <section
           className="practice-hero page-gutter"

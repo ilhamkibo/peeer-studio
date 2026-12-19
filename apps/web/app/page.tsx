@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import residence from "@/public/images/projects/rayshouse.png";
-import cafe from "@/public/images/projects/moodandtonecoffeeshop.png";
 import { ProjectImage, Reveal } from "./components/portfolio";
 import { SiteFooter, SiteHeader } from "./components/site-chrome";
-import { practices } from "./lib/work";
+import { getPortfolio, getSelectedProjects } from "./lib/portfolio-data";
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <span aria-hidden="true">{diagonal ? "↗" : "↘"}</span>;
@@ -26,16 +26,20 @@ function SectionLabel({
 }
 
 export default function Home() {
-  const interiorLabel =
-    practices.find((practice) => practice.slug === "interior-design")
-      ?.shortTitle ?? "Interior";
-  const architectureLabel =
-    practices.find((practice) => practice.slug === "commercial-architecture")
-      ?.shortTitle ?? "Architecture";
+  return (
+    <Suspense fallback={null}>
+      <PortfolioHome />
+    </Suspense>
+  );
+}
+
+async function PortfolioHome() {
+  const { practices, projects } = await getPortfolio();
+  const selectedProjects = getSelectedProjects(projects);
 
   return (
     <>
-      <SiteHeader home />
+      <SiteHeader home projectCount={projects.length} />
       <main id="main">
         <section className="hero page-gutter" aria-labelledby="hero-heading">
           <div className="hero-eyebrow">
@@ -74,10 +78,7 @@ export default function Home() {
             </figure>
           </div>
         </section>
-        <section
-          className="work page-gutter"
-          aria-labelledby="work-heading"
-        >
+        <section className="work page-gutter" aria-labelledby="work-heading">
           <div className="section-top" id="work">
             <SectionLabel number="01">Selected work</SectionLabel>
             <span className="micro">RESIDENTIAL / COMMERCIAL</span>
@@ -97,52 +98,45 @@ export default function Home() {
             </div>
           </Reveal>
           <div className="projects">
-            <Reveal className="project project-residence">
-              <ProjectImage
-                image={residence}
-                alt="Residential interior with cream seating, a textured rug, timber finishes, and an open kitchen"
-                label="Residential interior"
-              />
-              <div className="project-caption">
-                <div>
-                  <span className="micro">
-                    01 — {interiorLabel.toUpperCase()}
-                  </span>
-                  <h3>
-                    <Link href="/projects/residential-interior">
-                      Residential interior{" "}
-                      <span className="sr-only">— explore project</span>
-                    </Link>
-                  </h3>
-                </div>
-                <span className="project-caption-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </div>
-            </Reveal>
-            <Reveal className="project project-cafe">
-              <ProjectImage
-                image={cafe}
-                alt="Café façade shown at dusk and in daylight, with outdoor seating and a pitched roof"
-                label="Café exterior"
-              />
-              <div className="project-caption">
-                <div>
-                  <span className="micro">
-                    02 — {architectureLabel.toUpperCase()}
-                  </span>
-                  <h3>
-                    <Link href="/projects/cafe-exterior">
-                      Café exterior{" "}
-                      <span className="sr-only">— explore project</span>
-                    </Link>
-                  </h3>
-                </div>
-                <span className="project-caption-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </div>
-            </Reveal>
+            {selectedProjects.map((project, index) => {
+              const practice = practices.find(
+                (item) => item.slug === project.practiceSlug,
+              );
+              return (
+                <Reveal
+                  key={project.slug}
+                  className={
+                    index === 0
+                      ? "project project-residence"
+                      : "project project-cafe"
+                  }
+                >
+                  {project.image && (
+                    <ProjectImage
+                      image={project.image}
+                      alt={project.alt}
+                      label={project.title}
+                    />
+                  )}
+                  <div className="project-caption">
+                    <div>
+                      <span className="micro">
+                        {String(index + 1).padStart(2, "0")}
+                        {practice && ` — ${practice.shortTitle.toUpperCase()}`}
+                      </span>
+                      <h3>
+                        <Link href={`/projects/${project.slug}`}>
+                          {project.title}
+                        </Link>
+                      </h3>
+                    </div>
+                    <span className="project-caption-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
           <a
             className="text-link instagram-link"

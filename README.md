@@ -31,6 +31,15 @@ CMS memakai access token berumur pendek dan refresh token sekali pakai yang
 dirotasi otomatis. Jalankan migrasi Prisma sebelum deployment dan simpan kedua
 token hanya dalam cookie `HttpOnly`, seperti implementasi bawaan admin.
 
+## Portfolio CMS di website publik
+
+Untuk menampilkan portfolio CMS di website publik, salin `apps/web/.env.example`
+ke `apps/web/.env.local` dan arahkan `API_URL` ke origin API NestJS. Set variabel
+ini saat build dan runtime di produksi. Tanpa `API_URL`, web memakai portfolio
+bawaan. Dalam mode CMS, homepage menampilkan hingga dua project pilihan dan
+halaman practice menampilkan project yang sudah dipublish. Jalankan tes
+integrasi web dengan `npm test --workspace @peeer/web`.
+
 ## Environment API
 
 Salin `apps/api/.env.example` menjadi `apps/api/.env` bila perlu mengubah

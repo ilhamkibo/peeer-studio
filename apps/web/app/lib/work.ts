@@ -9,6 +9,8 @@ export type Practice = {
   number: string;
   headline: string;
   introduction: string;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
 };
 
 export const practices: Practice[] = [
@@ -54,11 +56,17 @@ export type Project = {
   slug: string;
   title: string;
   practiceSlug: string;
-  image: StaticImageData;
+  image: StaticImageData | null;
   alt: string;
   description: string;
-  imageCaption: string;
-  notes: readonly { title: string; text: string }[];
+  imageCaption: string | null;
+  gallery?: readonly { id: string; image: StaticImageData; alt: string }[];
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  isIndexable?: boolean;
+  featuredOrder?: number | null;
+  navigationOrder?: number | null;
+  notes: readonly { id?: string; title: string; text: string }[];
 };
 
 // These are image-led templates, not confirmed project names or case studies.
@@ -105,11 +113,3 @@ export const projects: Project[] = [
     ],
   },
 ];
-
-export function getPractice(slug: string) {
-  return practices.find((practice) => practice.slug === slug);
-}
-
-export function getProject(slug: string) {
-  return projects.find((project) => project.slug === slug);
-}

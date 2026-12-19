@@ -59,7 +59,12 @@ export function ProjectImage({
         aria-label={`Enlarge ${label.toLowerCase()} image`}
         aria-haspopup="dialog"
       >
-        <Image src={image} alt={alt} sizes="(max-width: 700px) 92vw, 52vw" />
+        <Image
+          src={image}
+          alt={alt}
+          unoptimized={image.src.startsWith("https:")}
+          sizes="(max-width: 700px) 92vw, 52vw"
+        />
         <span className="image-action">
           View image <span aria-hidden="true">↗</span>
         </span>
@@ -83,7 +88,13 @@ export function ProjectImage({
           </button>
         </div>
         {open && (
-          <Image src={image} alt={alt} sizes="95vw" className="dialog-image" />
+          <Image
+            src={image}
+            alt={alt}
+            unoptimized={image.src.startsWith("https:")}
+            sizes="95vw"
+            className="dialog-image"
+          />
         )}
       </dialog>
     </>

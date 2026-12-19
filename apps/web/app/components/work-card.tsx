@@ -12,16 +12,19 @@ export function WorkCard({
   return (
     <article className="work-card">
       <Link className="work-card-link" href={`/projects/${project.slug}`}>
-        <div className="work-card-image">
-          <Image
-            src={project.image}
-            alt={project.alt}
-            sizes="(max-width: 700px) 90vw, 55vw"
-          />
-          <span className="image-action">
-            Explore project <span aria-hidden="true">↗</span>
-          </span>
-        </div>
+        {project.image && (
+          <div className="work-card-image">
+            <Image
+              src={project.image}
+              alt={project.alt}
+              unoptimized={project.image.src.startsWith("https:")}
+              sizes="(max-width: 700px) 90vw, 55vw"
+            />
+            <span className="image-action">
+              Explore project <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        )}
         <div className="project-caption">
           <div>
             <span className="micro">
