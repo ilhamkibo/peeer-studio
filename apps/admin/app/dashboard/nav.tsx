@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", count: null },
-  { href: "/dashboard/projects", label: "Projects", count: "03" },
-  { href: "/dashboard/practices", label: "Practices", count: "04" },
-  { href: "/dashboard/media", label: "Media", count: "02" },
+  { href: "/dashboard/projects", label: "Projects", count: null },
+  { href: "/dashboard/practices", label: "Practices", count: null },
+  { href: "/dashboard/media", label: "Media", count: null },
+  { href: "/dashboard/home-page", label: "Home page", count: null },
   { href: "/dashboard/settings", label: "Settings", count: null },
 ];
 

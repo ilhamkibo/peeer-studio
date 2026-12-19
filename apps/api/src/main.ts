@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { ApiExceptionFilter } from './common/http/api-exception.filter';
 import { ApiResponseInterceptor } from './common/http/api-response.interceptor';
+import { getCorsOptions } from './common/cors.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -14,17 +15,13 @@ async function bootstrap() {
 
   // Security headers
   app.use(helmet());
+  app.getHttpAdapter().getInstance().disable('x-powered-by');
 
   // API prefix
   app.setGlobalPrefix('api');
 
   // CORS
-  app.enableCors({
-    origin: process.env.FRONTEND_URL?.split(',') ?? [
-      'http://localhost:3000',
-      'http://localhost:3002',
-    ],
-  });
+  app.enableCors(getCorsOptions());
 
   // Request validation
   app.useGlobalPipes(

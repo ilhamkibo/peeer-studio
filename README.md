@@ -5,6 +5,7 @@ Monorepo untuk website Peeer Studio dan backend API-nya.
 ## Struktur
 
 - `apps/web` — frontend Next.js
+- `apps/admin` — CMS Next.js (`http://localhost:3002`)
 - `apps/api` — backend NestJS
 
 ## Menjalankan project
@@ -23,9 +24,16 @@ Perintah untuk menjalankan salah satu aplikasi saja:
 ```bash
 npm run dev:web
 npm run dev:api
+npm run dev:admin
 ```
+
+CMS memakai access token berumur pendek dan refresh token sekali pakai yang
+dirotasi otomatis. Jalankan migrasi Prisma sebelum deployment dan simpan kedua
+token hanya dalam cookie `HttpOnly`, seperti implementasi bawaan admin.
 
 ## Environment API
 
 Salin `apps/api/.env.example` menjadi `apps/api/.env` bila perlu mengubah
-port atau origin frontend yang diizinkan.
+port atau origin frontend yang diizinkan. Atur `CORS_ALLOWED_ORIGINS` sebagai
+daftar origin yang dipisahkan koma (tanpa path), misalnya
+`https://peeer.studio,https://admin.peeer.studio`.

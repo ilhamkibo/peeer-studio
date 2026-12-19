@@ -1,11 +1,12 @@
-import { projects, projectImages } from "@/lib/mock-data";
+import { formatDate, getMedia } from "@/lib/cms";
+import { deleteMediaAction, updateMediaAction, uploadMediaAction } from "./actions";
 
-export default function MediaPage() {
-  return (
-    <main className="dashboard-content">
-      <div className="page-heading"><div><p className="section-kicker">CONTENT MODEL / PROJECT_IMAGE</p><h1>Media library</h1><p>Review image metadata, alternative text, captions, and display order.</p></div><button type="button" className="primary-button">Upload image</button></div>
-      <div className="prototype-banner"><strong>Library preview.</strong> ImageKit uploads are active for Site Settings; media browsing and deletion still need their CRUD endpoints.</div>
-      <section className="media-grid">{projectImages.map((image, index) => { const project = projects.find((item) => item.id === image.projectId); return <article className="media-card" key={image.id}><div className={`media-placeholder media-${index + 1}`}><span>IMAGE {String(index + 1).padStart(2, "0")}</span></div><div className="media-meta"><div><p className="section-kicker">{project?.title}</p><h2>{image.caption}</h2></div><dl><div><dt>Alt text</dt><dd>{image.altText}</dd></div><div><dt>Sort order</dt><dd>{image.sortOrder}</dd></div><div><dt>Source</dt><dd><code>{image.url}</code></dd></div></dl><button type="button" className="secondary-button">Edit metadata</button></div></article>; })}</section>
-    </main>
-  );
+export default async function MediaPage() {
+  const media = await getMedia();
+  return <main className="dashboard-content">
+    <div className="page-heading"><div><p className="section-kicker">CONTENT MODEL / MEDIA</p><h1>Media library</h1><p>Upload images and maintain accessible alternative text.</p></div></div>
+    <section className="editor-panel"><div className="editor-heading"><p className="section-kicker">UPLOAD</p><h2>New image</h2></div><form action={uploadMediaAction} className="editor-form"><label>Image<input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required /></label><label>Alternative text<input name="altText" maxLength={1000} required /></label><div className="form-actions"><button className="primary-button" type="submit">Upload image</button></div></form></section>
+    <section className="media-grid">{media.map((item) => { const usage = item._count.projectImages + item._count.siteLogoFor + item._count.homeHeroFor; return <article className="media-card" key={item.id}><div className="media-placeholder">{/* biome-ignore lint/performance/noImgElement: remote ImageKit content is dynamic. */}<img src={item.url} alt={item.altText} /></div><div className="media-meta"><p className="section-kicker">{item.originalName ?? item.mimeType}</p><small>{item.width ?? "?"} × {item.height ?? "?"} · {formatDate(item.createdAt)} · used {usage}×</small><form action={updateMediaAction} className="editor-form"><input type="hidden" name="id" value={item.id} /><label>Alternative text<textarea name="altText" rows={3} defaultValue={item.altText} maxLength={1000} required /></label><button className="secondary-button" type="submit">Save metadata</button></form><form action={deleteMediaAction}><input type="hidden" name="id" value={item.id} /><button className="text-button" type="submit" disabled={usage > 0}>Delete</button></form></div></article>; })}</section>
+    {!media.length && <p className="empty-state">No media uploaded yet.</p>}
+  </main>;
 }

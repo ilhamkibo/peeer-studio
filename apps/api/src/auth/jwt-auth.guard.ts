@@ -26,6 +26,7 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwt.verifyAsync<AdminJwtPayload>(token);
+      if (payload.type !== 'access') throw new UnauthorizedException();
       const admin = await this.prisma.adminUser.findUnique({
         where: { id: payload.sub },
         select: { id: true, email: true, displayName: true, isActive: true },

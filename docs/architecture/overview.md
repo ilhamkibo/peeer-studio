@@ -12,6 +12,7 @@ dan perintah pengembangan dalam satu repository.
 peeer-studio/
 ├── apps/
 │   ├── web/          # Next.js frontend
+│   ├── admin/        # Next.js CMS
 │   └── api/          # NestJS backend
 ├── docs/             # Dokumentasi arsitektur, ADR, dan produk
 ├── package.json      # npm workspace dan perintah lint/build/dev
@@ -33,21 +34,22 @@ peeer-studio/
 - Seluruh route menggunakan prefix `/api`.
 - Menyediakan metadata API melalui `GET /api`.
 - Menyediakan health check melalui `GET /api/health`.
-- Mengizinkan origin frontend melalui konfigurasi `FRONTEND_URL`.
+- Mengizinkan origin browser melalui allowlist `CORS_ALLOWED_ORIGINS`.
 
-Backend belum menjadi sumber data portfolio dan belum terhubung ke database.
-Perpindahan konten dari file statis ke API harus dilakukan sebagai perubahan
-terpisah beserta persistence layer dan strategi migrasinya.
+Backend menggunakan PostgreSQL/Prisma sebagai sumber data CMS untuk project,
+practice, media, dan site settings. CMS mengakses endpoint admin dengan access
+token singkat serta refresh token yang dirotasi dan disimpan secara hashed.
 
 ## Runtime lokal
 
 | Komponen | URL default | Konfigurasi |
 | --- | --- | --- |
 | Web | `http://localhost:3000` | Next.js default |
+| CMS | `http://localhost:3002` | Next.js admin |
 | API | `http://localhost:3001/api` | `PORT` |
-| CORS origin | `http://localhost:3000` | `FRONTEND_URL` |
+| CORS origin | `http://localhost:3000,http://localhost:3002` | `CORS_ALLOWED_ORIGINS` |
 
-Kedua aplikasi dapat dijalankan bersamaan dari root dengan `npm run dev`.
+Ketiga aplikasi dapat dijalankan bersamaan dari root dengan `npm run dev`.
 
 ## Batas tanggung jawab
 

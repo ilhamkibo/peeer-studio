@@ -1,12 +1,15 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UploadMediaDto } from './dto/upload-media.dto';
 import { ImageKitService } from './imagekit.service';
+import type { UpdateMediaDto } from './dto/update-media.dto';
 
 const MAX_ORIGINAL_NAME_LENGTH = 255;
 
@@ -18,6 +21,36 @@ export class MediaService {
     private readonly prisma: PrismaService,
     private readonly imageKit: ImageKitService,
   ) {}
+
+  list() {
+    return this.prisma.mediaAsset.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true, url: true, altText: true, mimeType: true, width: true,
+        height: true, sizeBytes: true, originalName: true, createdAt: true,
+        _count: { select: { projectImages: true, siteLogoFor: true, homeHeroFor: true } },
+      },
+    });
+  }
+
+  async update(id: string, input: UpdateMediaDto) {
+    await this.assertExists(id);
+    return this.prisma.mediaAsset.update({ where: { id }, data: input });
+  }
+
+  async remove(id: string) {
+    const media = await this.prisma.mediaAsset.findUnique({
+      where: { id },
+      include: { _count: { select: { projectImages: true, siteLogoFor: true, homeHeroFor: true } } },
+    });
+    if (!media) throw new NotFoundException('Media not found.');
+    const used = media._count.projectImages + media._count.siteLogoFor + media._count.homeHeroFor;
+    if (used) throw new ConflictException('Detach this image from all content before deleting it.');
+    await this.prisma.mediaAsset.delete({ where: { id } });
+    try { await this.imageKit.delete(media.providerFileId); }
+    catch (error) { this.logger.error(`Could not delete provider file ${media.providerFileId}.`, error); }
+    return { deleted: true };
+  }
 
   async upload(file: Express.Multer.File | undefined, input: UploadMediaDto) {
     if (!file) {
@@ -70,6 +103,12 @@ export class MediaService {
         `Failed to clean up ImageKit file ${fileId}.`,
         cleanupError,
       );
+    }
+  }
+
+  private async assertExists(id: string) {
+    if (!(await this.prisma.mediaAsset.findUnique({ where: { id }, select: { id: true } }))) {
+      throw new NotFoundException('Media not found.');
     }
   }
 

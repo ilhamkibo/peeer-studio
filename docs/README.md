@@ -10,4 +10,5 @@ kebutuhan produk Peeer Studio.
 - [Flow aplikasi](./architecture/diagram/application-flow.md)
 - [Architecture Decision Records](./adr/README.md)
 - [Product requirements](./product/requirements.md)
+- [Security and code quality hardening log](./engineering/security-hardening-log.md)
 

@@ -22,12 +22,12 @@ export async function loginAction(
   }
 
   try {
-    const response = await adminApiRequest<{ accessToken: string; expiresIn: number }>({
+    const response = await adminApiRequest<{ accessToken: string; refreshToken: string; expiresIn: number; refreshExpiresIn: number }>({
       url: "/api/auth/login",
       method: "POST",
       data: { email, password },
     }, false);
-    await setAdminSession(response.data.accessToken, response.data.expiresIn);
+    await setAdminSession(response.data);
   } catch (error) {
     return { error: getApiErrorMessage(error, "API is unavailable or login failed.") };
   }

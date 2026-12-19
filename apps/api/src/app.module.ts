@@ -9,6 +9,9 @@ import { AuthModule } from './auth/auth.module';
 import { MediaModule } from './media/media.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SiteSettingsModule } from './site-settings/site-settings.module';
+import { PracticesModule } from './practices/practices.module';
+import { ProjectsModule } from './projects/projects.module';
+import { HomePageModule } from './home-page/home-page.module';
 
 @Module({
   imports: [
@@ -20,6 +23,9 @@ import { SiteSettingsModule } from './site-settings/site-settings.module';
     AuthModule,
     MediaModule,
     SiteSettingsModule,
+    PracticesModule,
+    ProjectsModule,
+    HomePageModule,
 
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],

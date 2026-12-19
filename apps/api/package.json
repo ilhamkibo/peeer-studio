@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "dev": "nest start --watch",
     "start": "node dist/main.js",
     "start:prod": "node dist/main.js",
     "db:seed": "prisma db seed",
-    "lint": "tsc --noEmit",
-    "test": "tsc --incremental false && node --test dist/app.controller.spec.js dist/**/*.spec.js",
+    "lint": "prisma generate && tsc --noEmit",
+    "test": "prisma generate && tsc --incremental false && node --test dist/app.controller.spec.js dist/**/*.spec.js",
     "test:watch": "npm run build && concurrently --kill-others-on-fail --names typescript,test \"tsc --watch --preserveWatchOutput\" \"node --test --watch dist/app.controller.spec.js\""
   },
   "dependencies": {

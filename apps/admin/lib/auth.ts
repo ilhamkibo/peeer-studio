@@ -2,7 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminApiRequest, SESSION_COOKIE } from "./api";
+import { adminApiRequest, REFRESH_COOKIE, SESSION_COOKIE } from "./api";
 
 export type AdminUser = {
   id: string;
@@ -10,14 +10,16 @@ export type AdminUser = {
   displayName: string;
 };
 
-export async function setAdminSession(accessToken: string, expiresIn: number) {
-  (await cookies()).set(SESSION_COOKIE, accessToken, {
+export async function setAdminSession(tokens: { accessToken: string; refreshToken: string; expiresIn: number; refreshExpiresIn: number }) {
+  const cookieStore = await cookies();
+  const options = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
-    maxAge: expiresIn,
-  });
+  } as const;
+  cookieStore.set(SESSION_COOKIE, tokens.accessToken, { ...options, maxAge: tokens.expiresIn });
+  cookieStore.set(REFRESH_COOKIE, tokens.refreshToken, { ...options, maxAge: tokens.refreshExpiresIn });
 }
 
 export async function getAdminUser(): Promise<AdminUser | null> {
@@ -43,5 +45,7 @@ export async function requireAdminSession() {
 }
 
 export async function clearAdminSession() {
-  (await cookies()).delete(SESSION_COOKIE);
+  const cookieStore = await cookies();
+  cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete(REFRESH_COOKIE);
 }
