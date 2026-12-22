@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  output: "standalone",
+  outputFileTracingRoot: path.resolve(__dirname, "../.."),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
